@@ -1,0 +1,27 @@
+name: Upstream mirror and sync PR
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: upstream-mirror-and-pr
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'cdaily1995-create/block-puzzle' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: automation
+          sparse-checkout-cone-mode: false
+      - name: Sync upstream without checking it out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -E -s -B automation/sync.py
